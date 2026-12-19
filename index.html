@@ -135,12 +135,12 @@ document.getElementById("clear").onclick=function(){if(!confirm("Opravdu smazat 
 // ===== KLÍČ (vyplní učitel) =====
 // ai: true = vytvořila AI, false = skutečná. why = vysvětlení. zdroj = původ (autor, licence, odkaz nebo nástroj a zadání).
 var KEY={
-A:{ai:false,why:"",zdroj:""},
-B:{ai:true,why:"",zdroj:""},
-C:{ai:false,why:"",zdroj:""},
-D:{ai:true,why:"",zdroj:""},
-E:{ai:true,why:"",zdroj:""},
-F:{ai:false,why:"",zdroj:""}};
+A:{ai:false,why:"pravá fotka",zdroj:""},
+B:{ai:true,why:"6 prstů, vozík není pravidelný",zdroj:""},
+C:{ai:false,why:"pravá fotka",zdroj:""},
+D:{ai:true,why:"zdeformované ucho",zdroj:""},
+E:{ai:true,why:"neobsahuje vubec strukturu",zdroj:""},
+F:{ai:false,why:"pravá fotka",zdroj:""}};
 function nz(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 var VER=[["Zpětné vyhledávání obrázku",/zpetn|lens|tineye|vyhled|google/],["Najít původní zdroj, autora a datum",/zdroj|autor|puvod|datum|kontext/],["Zkontrolovat metadata nebo štítek „vytvořeno AI“",/metadat|exif|stitek|oznac|ai/],["Porovnat s důvěryhodnými médii nebo ověřovacími weby",/medi|zprav|demagog|overovac|overit|dalsi zdroj/]];
 document.getElementById("eval").onclick=function(){
