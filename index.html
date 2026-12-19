@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online bezpečně – Skutečná, nebo od AI?</title>
+<style>
+:root{--bg:#f3f6f4;--ink:#16231f;--muted:#53645e;--card:#fff;--line:#cfdad5;--accent:#0b6b5c;--accent-ink:#fff;--mark:#e8a800;--focus:#1b5fd1}
+@media (prefers-color-scheme:dark){:root{--bg:#10191a;--ink:#e8f0ec;--muted:#9db0a9;--card:#18262a;--line:#2c4044;--accent:#4fc7b0;--accent-ink:#06211c;--mark:#f2bd2e;--focus:#7ab0ff}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:1.5rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.15rem;margin:1.6em 0 .5em}
+.task{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;margin:0 0 18px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.tile{position:relative;padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);cursor:zoom-in;aspect-ratio:4/3;display:block;width:100%}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .let{position:absolute;left:8px;top:8px;background:var(--mark);color:#1b1500;font-weight:800;font-size:1.1rem;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center}
+.tile .lupa{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:.8rem;padding:2px 8px;border-radius:99px}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hint{color:var(--muted);font-size:.95rem;margin:.6em 0 0}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.ans h3{margin:0 0 8px;font-size:1rem;display:flex;gap:8px;align-items:center}
+.ans h3 b{background:var(--mark);color:#1b1500;border-radius:50%;width:1.8rem;height:1.8rem;display:grid;place-items:center}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.choice label{flex:1 1 auto;text-align:center}
+.choice input{position:absolute;opacity:0}
+.choice span{display:block;padding:9px 6px;border:2px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.choice input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.choice input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+textarea{width:100%;min-height:72px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);resize:vertical}
+.tips{background:var(--card);border-left:6px solid var(--mark);border-radius:8px;padding:10px 14px}
+.tips ul{margin:.3em 0 0;padding-left:1.2em}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 18px;font-weight:700;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.msg{min-height:1.5em;color:var(--muted);margin-top:8px}
+/* prohlížeč */
+#lb{position:fixed;inset:0;background:rgba(5,10,10,.96);display:none;flex-direction:column;z-index:10;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#lb.open{display:flex}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 10px;color:#fff}
+.bar .t{flex:1;font-weight:700}
+.bar button{background:#243532;color:#fff;border:0;border-radius:10px;min-width:44px;min-height:44px;font-size:1.1rem;cursor:pointer}
+#stage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;place-items:center;touch-action:pan-x pan-y pinch-zoom}
+#stage img{max-width:100%;max-height:100%;display:block}
+#stage.z2 img,#stage.z3 img{max-width:none;max-height:none;height:auto}
+#stage.z2 img{width:200%}#stage.z3 img{width:350%}
+#stage{place-items:center}
+#stage.z2,#stage.z3{display:block}
+#eval{margin-right:6px}
+#res li{list-style:none;padding:9px 11px;border-radius:10px;margin:7px 0;border:1px solid var(--line)}
+#res li.ok{border-left:6px solid #1f9d55}#res li.no{border-left:6px solid #d68a00}
+#res ul{padding:0;margin:.4em 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Skutečná, nebo od umělé inteligence?</h1>
+<p class="task">Prohlédni si fotografie. Urči, které podle tebe vytvořila umělá inteligence, zdůvodni svůj výběr a navrhni způsob, jak ověřit jejich původ.</p>
+
+<div class="grid" id="grid"></div>
+<p class="hint">Klepnutím na fotografii ji zvětšíš. Můžeš přibližovat a posouvat.</p>
+
+<h2>Tipy, jak si fotografie prohlížet</h2>
+<div class="tips"><ul>
+<li>Ruce, prsty, zuby, uši a brýle: sedí počet a tvar?</li>
+<li>Odrazy, stíny a světlo: odpovídají tomu, co je kolem?</li>
+<li>Nápisy a cedule: dávají písmena smysl?</li>
+<li>Pozadí: nejsou některé předměty rozmazané, slité dohromady nebo deformované?</li>
+</ul></div>
+
+<h2>Tvoje odpovědi</h2>
+<div id="answers"></div>
+
+<div class="ans">
+<h3>Jak bys ověřil/a původ fotografií?</h3>
+<textarea id="verify" aria-label="Jak ověřit původ fotografií" placeholder="Napiš, co všechno bys udělal/a."></textarea>
+</div>
+
+<button class="btn" id="eval">Vyhodnotit</button>
+<button class="btn ghost" id="copy">Zkopírovat moje odpovědi</button>
+<button class="btn ghost" id="clear">Smazat odpovědi</button>
+<p class="msg" id="msg" role="status"></p>
+<div class="ans" id="res" hidden tabindex="-1" aria-live="polite"></div>
+<p class="hint">Stránka nic neukládá ani neodesílá. Tvoje odpovědi zůstanou jen v tomto okně.</p>
+</main>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Zvětšená fotografie">
+<div class="bar">
+<button id="prev" aria-label="Předchozí fotografie">‹</button>
+<span class="t" id="lbt"></span>
+<button id="zm" aria-label="Změnit přiblížení">1×</button>
+<button id="next" aria-label="Další fotografie">›</button>
+<button id="close" aria-label="Zavřít">✕</button>
+</div>
+<div id="stage"><img id="lbimg" alt=""></div>
+</div>
+
+<script>
+// Fotografie: soubory ve složce foto/ (a.jpg … f.jpg). Pořadí A–F odpovídá klíči učitele.
+var L=["A","B","C","D","E","F"];
+function ph(l){return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#9fb3ad"/><text x="400" y="310" font-size="48" text-anchor="middle" fill="#fff" font-family="sans-serif">Foto '+l+' chybí</text></svg>')}
+function src(l){return "foto/"+l.toLowerCase()+".jpg"}
+var grid=document.getElementById("grid"),ans=document.getElementById("answers");
+L.forEach(function(l,i){
+ var b=document.createElement("button");b.className="tile";b.setAttribute("aria-label","Zvětšit fotografii "+l);
+ b.innerHTML='<img alt="Fotografie '+l+'" loading="lazy"><span class="let">'+l+'</span><span class="lupa">Zvětšit</span>';
+ var im=b.querySelector("img");im.onerror=function(){im.onerror=null;im.src=ph(l)};im.src=src(l);
+ b.onclick=function(){openLb(i)};grid.appendChild(b);
+ var d=document.createElement("div");d.className="ans";
+ d.innerHTML='<h3><b>'+l+'</b> Fotografie '+l+'</h3><div class="choice">'+
+ [["ai","Vytvořila AI"],["real","Skutečná"],["unsure","Nevím"]].map(function(o){return '<label><input type="radio" name="c'+l+'" value="'+o[1]+'"><span>'+o[1]+'</span></label>'}).join("")+
+ '</div><textarea id="r'+l+'" aria-label="Zdůvodnění k fotografii '+l+'" placeholder="Proč si to myslíš? Čeho sis všiml/a?"></textarea>';
+ ans.appendChild(d);
+});
+var lb=document.getElementById("lb"),stage=document.getElementById("stage"),lbimg=document.getElementById("lbimg"),zm=document.getElementById("zm"),cur=0,z=1;
+function show(i){cur=(i+6)%6;lbimg.onerror=function(){lbimg.onerror=null;lbimg.src=ph(L[cur])};lbimg.src=src(L[cur]);lbimg.alt="Fotografie "+L[cur];document.getElementById("lbt").textContent="Fotografie "+L[cur];setZ(1);stage.scrollTo(0,0)}
+function setZ(n){z=n;stage.className=n==2?"z2":n==3?"z3":"";zm.textContent=n+"×"}
+function openLb(i){lb.classList.add("open");document.body.style.overflow="hidden";show(i);document.getElementById("close").focus()}
+function closeLb(){lb.classList.remove("open");document.body.style.overflow=""}
+zm.onclick=function(){setZ(z%3+1)};
+document.getElementById("prev").onclick=function(){show(cur-1)};
+document.getElementById("next").onclick=function(){show(cur+1)};
+document.getElementById("close").onclick=closeLb;
+document.addEventListener("keydown",function(e){if(!lb.classList.contains("open"))return;if(e.key=="Escape")closeLb();if(e.key=="ArrowLeft")show(cur-1);if(e.key=="ArrowRight")show(cur+1)});
+var msg=document.getElementById("msg");
+function collect(){var t="Skutečná, nebo od AI?\n\n";L.forEach(function(l){var c=document.querySelector('input[name="c'+l+'"]:checked');t+=l+": "+(c?c.value:"bez odpovědi")+"\nProč: "+(document.getElementById("r"+l).value||"-")+"\n\n"});return t+"Ověření původu: "+(document.getElementById("verify").value||"-")}
+document.getElementById("copy").onclick=function(){var t=collect();
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){msg.textContent="Zkopírováno."}).catch(function(){msg.textContent="Kopírování se nepovedlo. Odpovědi si opiš do sešitu."})};
+document.getElementById("clear").onclick=function(){if(!confirm("Opravdu smazat všechny odpovědi?"))return;document.querySelectorAll("textarea").forEach(function(t){t.value=""});document.querySelectorAll("input[type=radio]").forEach(function(r){r.checked=false});msg.textContent="Odpovědi smazány."};
+
+// ===== KLÍČ (vyplní učitel) =====
+// ai: true = vytvořila AI, false = skutečná. why = vysvětlení. zdroj = původ (autor, licence, odkaz nebo nástroj a zadání).
+var KEY={
+A:{ai:false,why:"",zdroj:""},
+B:{ai:true,why:"",zdroj:""},
+C:{ai:false,why:"",zdroj:""},
+D:{ai:true,why:"",zdroj:""},
+E:{ai:true,why:"",zdroj:""},
+F:{ai:false,why:"",zdroj:""}};
+function nz(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+var VER=[["Zpětné vyhledávání obrázku",/zpetn|lens|tineye|vyhled|google/],["Najít původní zdroj, autora a datum",/zdroj|autor|puvod|datum|kontext/],["Zkontrolovat metadata nebo štítek „vytvořeno AI“",/metadat|exif|stitek|oznac|ai/],["Porovnat s důvěryhodnými médii nebo ověřovacími weby",/medi|zprav|demagog|overovac|overit|dalsi zdroj/]];
+document.getElementById("eval").onclick=function(){
+ var res=document.getElementById("res");res.innerHTML="";res.hidden=false;
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+ var ok=0,ans=0,ul=el("ul");
+ L.forEach(function(l){var c=document.querySelector('input[name="c'+l+'"]:checked'),k=KEY[l],li;
+  var truth=k.ai?"Vytvořila AI":"Skutečná";
+  if(!c||c.value=="Nevím"){li=el("li","no");li.appendChild(el("b",0,"Fotografie "+l+": bez odpovědi. Správně: "+truth))}
+  else{ans++;var good=c.value==truth;if(good)ok++;li=el("li",good?"ok":"no");li.appendChild(el("b",0,"Fotografie "+l+": "+(good?"✔ správně":"✘ špatně")+" ("+truth+")"))}
+  li.appendChild(document.createTextNode((k.why||"Vysvětlení učitel nedoplnil.")+(k.zdroj?" Původ: "+k.zdroj:"")));
+  ul.appendChild(li)});
+ res.appendChild(el("h3",0,"Správně máš "+ok+" z 6 fotografií."));
+ res.appendChild(el("p","hint","Podívej se na zdůvodnění u každé fotky. Zjisti, čeho sis všiml/a a co jsi přehlédl/a."));
+ res.appendChild(ul);
+ var v=nz(document.getElementById("verify").value),ul2=el("ul");
+ VER.forEach(function(x){var hit=x[1].test(v),li=el("li",hit?"ok":"no");li.appendChild(el("b",0,(hit?"✔ ":"✘ Pomohlo by ještě: ")+x[0]));ul2.appendChild(li)});
+ res.appendChild(el("h3",0,"Ověření původu"));res.appendChild(ul2);
+ res.appendChild(el("p","hint","Vyhodnocení hledá klíčová slova, takže se může spletnout."));
+ res.focus();res.scrollIntoView({behavior:"smooth"});
+};
+</script>
+</body>
+</html>
